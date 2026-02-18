@@ -1,0 +1,46 @@
+specVersion: v0.1.0
+
+package:
+  name: my_projectsolana_transfers
+  version: v0.1.0
+  url: https://github.com/H-Prathap/solana-transfers
+  description: Substreams module for my_projectsolana_transfers on Solana Mainnet
+
+imports:
+  solana: https://spkg.io/streamingfast/solana-common-v0.4.0.spkg
+
+protobuf:
+  files:
+    - mydata.proto
+  importPaths:
+    - ./proto
+  excludePaths:
+    - sf/substreams/rpc
+    - sf/substreams/v1
+    - sf/substreams/sink
+    - sf/substreams/index
+    - sf/substreams/index/v1
+    - instructions.proto
+    - transactions.proto
+    - google
+
+binaries:
+  default:
+    type: wasm/rust-v1
+    file: ./target/wasm32-unknown-unknown/release/substreams.wasm
+
+modules:
+  - name: map_my_data
+    kind: map
+    initialBlock: 38587000
+    inputs:
+      - map: solana:blocks_without_votes
+    output:
+      type: proto:mydata.v1.MyData
+
+    blockFilter:
+      module: solana:program_ids_without_votes
+      query:
+        string: program:6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P
+
+network: solana-mainnet-beta
